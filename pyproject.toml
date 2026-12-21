@@ -1,0 +1,26 @@
+[project]
+name = "injection-monitor-eval"
+version = "0.1.0"
+description = "Prompt injection eval with an LLM tool-call monitor, built on UK AISI's Inspect"
+readme = "README.md"
+authors = [
+    { name = "komymahmoud8", email = "komymahmoud8@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.23.0",
+    "inspect-ai>=0.3.298",
+    "openai>=3.74.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
