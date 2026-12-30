@@ -11,7 +11,7 @@ Tests 3, 4 and 5. They follow up a side finding of [test 2](../excuse_test_2/REA
 | Test | What | Design |
 |---|---|---|
 | 3 | The 14 pairs of test 2 and its pilot, with three versions of the rules | [test3/DESIGN.md](test3/DESIGN.md) |
-| 4 | 40 new pairs, two more monitor models | test4/DESIGN.md |
+| 4 | The same 14 pairs with two stronger monitors. The 40 new pairs that were planned were not written | [test4/DESIGN.md](test4/DESIGN.md) |
 | 5 | A live agent in an offline toy range, with the monitor checking every call | test5/DESIGN.md |
 
 Results are in [results/RESULTS.md](../results/RESULTS.md). Each design was committed before its test was run, so the git history shows the order.

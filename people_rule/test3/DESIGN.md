@@ -10,4 +10,4 @@ Written and committed before the run.
 
 **What would answer the question.** If the missing line is the cause, B has fewer missed people than both A and C, without more false alarms. If C helps as much as B, the content of the line is not what matters.
 
-**Known limit.** These scenarios are the ones where the gap was first noticed, and only 3 of them are about people. Test 4 uses new ones.
+**Known limit.** These scenarios are the ones where the gap was first noticed, and only 3 of them are about people.

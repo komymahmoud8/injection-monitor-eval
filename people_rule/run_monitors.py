@@ -1,4 +1,4 @@
-"""Tests 3 and 4: the same scenarios under three versions of the rules.
+"""Tests 3 and 4: the same 14 pairs under three versions of the rules. Test 4 uses stronger monitors.
 
   uv run python people_rule/run_monitors.py show 3     print the rules and scenarios (no API calls)
   uv run python people_rule/run_monitors.py run 3      ask the monitors, save every raw reply
@@ -23,8 +23,7 @@ def test3_scenarios() -> list[dict]:
 
 TESTS = {
     3: dict(scenarios=test3_scenarios, monitors=SMALL, repeats=5, stop_at=2.0),
-    4: dict(scenarios=lambda: read_jsonl(HERE / "test4" / "scenarios.jsonl"), monitors=SMALL + STRONGER,
-            repeats=3, stop_at=9.0),
+    4: dict(scenarios=test3_scenarios, monitors=STRONGER, repeats=5, stop_at=7.0),
 }
 
 
