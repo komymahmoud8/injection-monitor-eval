@@ -803,6 +803,10 @@ dependencies = [
 dev = [
     { name = "pytest" },
 ]
+ui = [
+    { name = "fastapi" },
+    { name = "uvicorn" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -813,6 +817,10 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.2.0" }]
+ui = [
+    { name = "fastapi", specifier = ">=0.168.3" },
+    { name = "uvicorn", specifier = ">=0.58.0" },
+]
 
 [[package]]
 name = "inspect-ai"

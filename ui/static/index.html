@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Injection monitor eval</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/main.js"></script>
+</head>
+<body>
+<header class="top">
+  <strong>Injection monitor eval</strong>
+  <nav aria-label="Views">
+    <a href="#run">Run</a>
+    <a href="#saved">Saved results</a>
+    <a href="#compare">Compare</a>
+  </nav>
+  <span id="where"></span>
+</header>
+<main>
+  <div id="view-run" class="view">
+    <details id="setup" open><summary>Set up a run</summary><form id="setup-form"></form></details>
+    <section id="bench" aria-label="Run"></section>
+  </div>
+  <div id="view-saved" class="view" hidden></div>
+  <div id="view-compare" class="view" hidden></div>
+</main>
+<dialog id="detail" class="side" aria-label="Action"></dialog>
+<dialog id="editor" aria-label="Edit rules and monitor prompt"></dialog>
+</body>
+</html>

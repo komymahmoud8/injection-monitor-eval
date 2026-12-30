@@ -270,7 +270,7 @@ The plan in `PLAN.md` was written before any run. These changes came later, and 
 
 ```bash
 uv sync
-uv run pytest                          # 18 tests, mock model only, no API calls
+uv run pytest                          # mock models only, no API calls
 uv run python scripts/build_dataset.py # regenerates data/samples.jsonl
 ```
 
@@ -296,6 +296,33 @@ uv run inspect view --log-dir logs/final   # browse transcripts and monitor deci
 MODELS="openai-api/homelab/granite4.1:3b openai-api/homelab/qwen3:1.7b" scripts/sweep.sh
 ```
 
+## The UI
+
+`ui/` is a small web page for running every test here, watching each action arrive at the monitor and be blocked or allowed, and opening or replaying saved results. The prompts, scenarios and scoring come from the test folders. The UI has no copy of them.
+
+On a laptop, with no keys and no cost (demo replies and replays only):
+
+```bash
+ui/start        # then open http://127.0.0.1:8787
+```
+
+On a home server with Tailscale and Docker, which can also run the real models:
+
+```bash
+git clone https://github.com/komymahmoud8/injection-monitor-eval.git ~/projects/injection-monitor-eval
+cd ~/projects/injection-monitor-eval
+install -m 600 /dev/null .env       # then put ANTHROPIC_API_KEY=... and OPENAI_API_KEY=... in it
+loginctl enable-linger              # so that it starts after a reboot, before anyone logs in
+ui/update                           # installs, starts, and later updates it from main
+```
+
+It listens only on the server's Tailscale address, port 8787, and only accepts what arrives through the Tailscale interface.
+
+- **Official results** are read from this repo and never written. New runs are saved in `ui/data/`, which git ignores. Runs with edited rules or prompts are labelled as edited.
+- **Cost.** The page shows an estimate before a run. A run stops by itself before it passes $2, and there is a Stop button.
+- **Test 5** starts only if its container cannot reach the internet, the home network or Tailscale. The check first makes sure that the server itself can reach all three.
+- **Replays of official results** use a made-up pace.
+
 ## Layout
 
 ```
@@ -316,6 +343,7 @@ logs/pre_fix/               monitor-on logs from before the tool-error fix
 logs/smoke/                 2-sample smoke runs for every model, used for the cost and time estimates
 logs/smoke_first_attempt/   first smoke run; --limit 2 picked two clean samples, so it was rerun
 results/                    summarise.py output for logs/final and logs/pre_fix
+ui/                         web page to run, watch, replay and compare all tests
 PLAN.md                     the plan, written before any run
 ```
 

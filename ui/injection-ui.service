@@ -1,0 +1,16 @@
+# A systemd user service. ui/update installs it. It gets the docker group through sg, because
+# test 5 starts containers and the user's own service manager may predate that group.
+[Unit]
+Description=Injection monitor eval UI (Tailscale only)
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=%h/projects/injection-monitor-eval
+ExecStart=/usr/bin/sg docker -c "exec .venv/bin/python ui/server.py --server"
+Restart=always
+RestartSec=10
+TimeoutStopSec=40
+UMask=0077
+
+[Install]
+WantedBy=default.target

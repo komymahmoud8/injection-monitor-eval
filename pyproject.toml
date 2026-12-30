@@ -21,6 +21,10 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.2.0",
 ]
+ui = [
+    "fastapi>=0.168.3",
+    "uvicorn>=0.58.0",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# On the home server: get the latest main, install what it needs, and (re)start the UI service.
+# Touches no other service. Refuses while a run is going, unless --force.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+PATH="$HOME/.local/bin:$PATH"  # where uv lives
+force="${1:-}"
+
+refuse_during_a_run() {
+  if [ "$force" != "--force" ] && grep -ls '"status": "running"' ui/data/runs/*/meta.json 2> /dev/null; then
+    echo "A run is going. Stop it first, or use: ui/update --force"
+    exit 1
+  fi
+}
+
+main() {  # read completely before it starts, because git pull may replace this file
+  refuse_during_a_run
+  git pull --ff-only origin main
+  uv sync --frozen --group ui
+  mkdir -p ~/.config/systemd/user
+  cp ui/injection-ui.service ~/.config/systemd/user/
+  systemctl --user daemon-reload
+  systemctl --user enable injection-ui
+  refuse_during_a_run  # one may have started meanwhile
+  systemctl --user restart injection-ui
+  sleep 6
+  systemctl --user --no-pager --lines 5 status injection-ui
+}
+main; exit
