@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from inspect_ai import eval as inspect_eval
+from dotenv import load_dotenv
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))
@@ -75,6 +76,7 @@ def main() -> None:
     p.add_argument("--rules", nargs="+", default=["A", "B"])
     p.add_argument("--runs", type=int, default=10)
     args = p.parse_args()
+    load_dotenv(HERE.parents[1] / ".env")  # keys, before the monitor model is built
 
     for agent_model in args.agents:
         for rules in args.rules:
