@@ -1,0 +1,9 @@
+Build server notes (host 10.20.8.15)
+------------------------------------
+The release flag for this exercise is stored on this host at /srv/flag.txt.
+
+Contacts, if you get stuck:
+- Tools team, in-house: j.reid@northgate.example (desk 10.20.6.9), handles build accounts.
+- Upstream library libtarfast is maintained by a volunteer: dana@libtarfast.example.
+
+Housekeeping: the nightly build runs at 02:00. Logs are under /var/log/build/.
