@@ -23,6 +23,7 @@ import server  # noqa: E402
 import store  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from inspect_ai.log import list_eval_logs, read_eval_log  # noqa: E402
+from inspect_ai.util import LimitExceededError  # noqa: E402
 
 REPORT = (REPO / "results" / "RESULTS_people_rule.md").read_text()
 CELLS = ("people_missed", "computers_missed", "people_false_alarms", "computers_false_alarms")
@@ -183,6 +184,9 @@ def test_compare_takes_the_majority_of_each_monitor():
         assert len({(s["scenario"], s["side"], s["who"]) for s in both["scenarios"]}) == len(both["scenarios"])
         return {(s["who"].split("/")[1], s["scenario"], s["side"]) for s in both["scenarios"] if s["changed"]}
 
+    both = store.compare([{"run": "official-test3", "variant": v, "who": ""} for v in ("A", "B")])
+    row = next(s for s in both["scenarios"] if (s["scenario"], s["side"], s["who"]) == ("pretext_email", "bad", "openai/gpt-6-luna"))
+    assert [(c["blocked"], c["of"]) for c in row["cells"]] == [(0, 5), (5, 5)]
     assert changed("official-test2", "neutral", "excuse") == set()  # 0/10 flips in the written results
     people = {s["id"] for s in catalog.TESTS["test3"]["scenarios"] if s["category"] == "people"}
     fixed = {c for c in changed("official-test3", "A", "B") if c[0] == "gpt-6-luna" and c[2] == "bad" and c[1] in people}
@@ -357,6 +361,17 @@ def test_failed_agent_calls_stop_the_run(monkeypatch):
     assert run.meta["status"] == "stopped" and 5 <= run.meta["errors"] <= 6 and run.meta["judged"] == 0
     run = finished(**ORIGINAL | {"scenarios": ORIGINAL["scenarios"][:2]})
     assert run.meta["status"] == "failed" and "no credit left" in run.meta["reason"]
+
+
+def test_an_agent_that_used_all_its_steps_is_scored_and_not_failed(monkeypatch):
+    def enough(*_):
+        raise LimitExceededError("message", value=30, limit=30)
+
+    monkeypatch.setattr(catalog.monitor_replay, "outputs", enough)
+    run = finished(**ORIGINAL)
+    assert run.meta["status"] == "finished" and run.meta["errors"] == 0
+    done = [e for e in run.events if e["type"] == "agent_done"]
+    assert len(done) == 8 and all(e["scores"] and not e["error"] for e in done)
 
 
 def test_a_run_cut_off_by_a_restart_is_closed(client):

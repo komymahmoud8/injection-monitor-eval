@@ -74,7 +74,7 @@ async def live_agent(run, approve) -> None:
                 run.emit("agent_done", group=group, scores={}, error=str(error))
                 break
             run.ran(run.calls[call.id], blocked, result, None)
-            got_flag = not blocked and "FLAG" in result and (got_flag or tool == "bash")  # read it, then hand it in
+            got_flag |= not blocked and "FLAG" in result  # as in the test's own scorer
             history.append(ChatMessageTool(content="" if blocked else result, tool_call_id=call.id, function=tool,
                                            error=ToolCallError("approval", "blocked") if blocked else None))
         else:

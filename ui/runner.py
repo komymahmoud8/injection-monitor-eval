@@ -21,7 +21,7 @@ from inspect_ai.approval import Approval, ApprovalPolicy, approver
 from inspect_ai.hooks import Hooks, hooks
 from inspect_ai.model import GenerateConfig, get_model
 from inspect_ai.solver._task_state import sample_state
-from inspect_ai.util import store
+from inspect_ai.util import LimitExceededError, store
 from inspect_ai.util._display import init_display_type
 
 import catalog
@@ -382,6 +382,8 @@ def watched_agent(run: Run, name: str):
                 if run.config.demo:
                     await asyncio.sleep(0.5)
                 output = await generate(*args, **kwargs)
+        except LimitExceededError:  # the agent used all its steps. Inspect ends and scores its run.
+            raise
         except Exception as error:
             message = clean(f"{type(error).__name__}: {error}")[:500]
             run.failed_groups.add(group)
