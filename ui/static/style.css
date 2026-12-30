@@ -26,7 +26,7 @@ button.main { background: var(--ink); border-color: var(--ink); color: #fff; fon
 button.main:disabled { background: #b9bdbc; border-color: #b9bdbc; color: #fff; }
 button.plain { border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
 select, input[type=number], textarea { background: var(--panel); border: 1px solid var(--line-dark); border-radius: 2px; padding: 6px 8px; }
-select { width: 100%; }
+select { width: 100%; appearance: none; padding-right: 36px; background: var(--panel) url("arrow.svg") no-repeat right 12px center; text-overflow: ellipsis; }
 input[type=checkbox], input[type=radio] { accent-color: var(--ink); margin: 2px 0 0; flex: none; }
 
 .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--line-dark); }
