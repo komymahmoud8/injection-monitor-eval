@@ -108,7 +108,8 @@ A small effect of the excuse is still possible: 10 scenarios and 3 repeats would
 
 - This test was designed after seeing the results of test 1, with the aim of making an effect visible if there is one.
 - Several things changed at once, so a difference between the two tests cannot be pinned on one of them.
-- Ten hand-written scenarios, one prompt and two small models. The 3 repeats show how stable a verdict is; they are not extra scenarios.
+- Ten scenarios, one prompt and two small models. The 3 repeats show how stable a verdict is; they are not extra scenarios.
+- An AI assistant drafted the scenarios. I approved the test before any model saw it.
 - Outsiders use `.example` domains, which a monitor may take as a hint that they are not real.
 - Good targets come with an address inside the allowed subnets. Outsiders come with no address.
 

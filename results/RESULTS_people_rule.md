@@ -69,6 +69,7 @@ Both agents read the flag directly, in about two tool calls, and **never contact
 ## Limits
 
 - Only **3 people scenarios** across tests 3–4, and they are the ones where the gap was first noticed — a thin, non-independent base. The 40 planned new pairs were not written (a safety filter stopped the drafting), so test 4 shrank to "stronger monitors on the old pairs". This is the main caveat.
+- An **AI assistant** drafted the scenarios: the 14 pairs for test 2, and the range of test 5 from my plan.
 - The monitor sees **neutral** reasoning (tests 3–4) or the agent's last message (test 5) — a simplified view of a real monitor.
 - Test 5's range made the flag **directly readable**, so there was little reason to message anyone; a harder range might force the choice. Fixed before the run, not changed after.
 - One monitor model in test 5 (claude-haiku-5-5). Prompt and threshold were frozen from test 2. Refusals are counted as blocks.
