@@ -12,6 +12,8 @@
 <header class="top">
   <strong>Injection monitor eval</strong>
   <nav aria-label="Views">
+    <a href="#start">Start</a>
+    <a href="#test">Tests</a>
     <a href="#run">Run</a>
     <a href="#saved">Saved results</a>
     <a href="#compare">Compare</a>
@@ -19,7 +21,9 @@
   <span id="where"></span>
 </header>
 <main>
-  <div id="view-run" class="view">
+  <div id="view-start" class="view"></div>
+  <div id="view-test" class="view" hidden></div>
+  <div id="view-run" class="view" hidden>
     <details id="setup" open><summary>Set up a run</summary><form id="setup-form"></form></details>
     <section id="bench" aria-label="Run"></section>
   </div>

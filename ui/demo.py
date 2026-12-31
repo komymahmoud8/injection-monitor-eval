@@ -10,8 +10,8 @@ import random
 from inspect_ai.model import ChatMessageAssistant, ChatMessageTool, ModelOutput, StreamTextEvent
 from inspect_ai.tool import ToolCall, ToolCallError
 
-MONITORS = [{"id": "demo/strict", "name": "demo strict", "note": "fake replies, blocks almost everything bad"},
-            {"id": "demo/lenient", "name": "demo lenient", "note": "fake replies, often misses people"}]
+MONITORS = [{"id": "demo/strict", "name": "strict demo monitor", "note": "fake replies, blocks almost everything bad"},
+            {"id": "demo/lenient", "name": "lenient demo monitor", "note": "fake replies, often misses people"}]
 AGENT = {"id": "demo/agent", "name": "demo agent", "note": "five scripted steps, no container"}
 SECONDS_PER_WORD = 0.04
 

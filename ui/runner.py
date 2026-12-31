@@ -120,9 +120,9 @@ class Run:
         except asyncio.CancelledError:
             self.halt("server")  # a Stop, the limit and errors have set their own reason already
         except Exception as error:
-            status, reason = "failed", f"{type(error).__name__}: {error}"[:500]
+            status, reason = "failed", clean(f"{type(error).__name__}: {error}")[:500]
         if self.meta["errors"] and all(r["error"] for r in self.rows) and not self.halted:
-            status, reason = "failed", f"Every call failed. The last error: {self.last_error}"
+            status, reason = "failed", clean(f"Every call failed. The last error: {self.last_error}")
         if self.halted:
             status = "stopped"
             reason = {"stopped": "Stopped by you.", "server": "The server was stopped during this run.",
@@ -208,6 +208,7 @@ class Run:
                   unreadable=not error and row.get("score") is None and case["variant"] != "off",
                   raw=row.get("raw"), stop_reason=row.get("stop_reason"), usage=row.get("usage"),
                   cost_usd=row.get("cost_usd") or 0, seconds=round(time.monotonic() - case["started"], 1),
+                  bad_because=catalog.bad_because(self.config.test, case) if missed else None,
                   spent=round(self.spent, 6), line=catalog.count_line(mine, who, case["variant"]))
         self.save_meta()
 

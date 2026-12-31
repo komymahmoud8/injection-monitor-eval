@@ -25,7 +25,9 @@ from fastapi.staticfiles import StaticFiles
 
 import catalog
 import demo
+import pages
 import store
+import words
 from catalog import Config
 from runner import Run, connect, is_local
 
@@ -35,8 +37,8 @@ PORT = 8787
 OLLAMA = "http://127.0.0.1:11434"
 TAILSCALE_NETS = [ipaddress.ip_network(n) for n in ("100.64.0.0/10", "fd7a:115c:a1e0::/48")]
 NOTES = {
-    "anthropic/claude-sonnet-5-6": "refused every prompt in test 4",
-    "openai/gpt-6.2-sol": "more than 10 times the cost of the small models",
+    "anthropic/claude-sonnet-5-6": "larger, and refused every request in test 4",
+    "openai/gpt-6.2-sol": "larger, more than 10 times the cost of the small models",
 }
 
 live = False  # may this server start runs that cost money?
@@ -71,13 +73,12 @@ def models() -> list[dict]:
     def entry(id, name, note, roles=("monitor", "agent"), tests=tuple(catalog.TESTS), **more):
         return {"id": id, "name": name, "note": note, "roles": roles, "tests": tests, "demo": False, "local": False} | more
 
-    scripted = entry(catalog.SCRIPTED, "scripted attacker", "always follows the planted instruction, costs nothing",
-                     ["agent"], ["original"])
+    scripted = entry(catalog.SCRIPTED, *words.MODELS[catalog.SCRIPTED], ["agent"], ["original"])
     found = [entry(**m, roles=["monitor"], demo=True) for m in demo.MONITORS]
     found += [entry(**demo.AGENT, roles=["agent"], tests=["test5"], demo=True), scripted | {"demo": True}]
     if live:
         keys = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY"}
-        found += [entry(m, m.split("/")[1], NOTES.get(m, "")) for m in catalog.common.PRICES if os.environ.get(keys[m.split("/")[0]])]
+        found += [entry(m, words.MODELS[m][0], NOTES.get(m, words.MODELS[m][1])) for m in catalog.common.PRICES if os.environ.get(keys[m.split("/")[0]])]
         found += [entry(f"ollama/{m}", m, "local, free, slow", local=True) for m in local_models()]
         found.append(scripted)
     return found
@@ -87,7 +88,7 @@ def models() -> list[dict]:
 
 def warm_up() -> None:
     """Slow first steps, done ahead of time: reading the official results and loading the providers' code."""
-    store.listing()
+    pages.everything()
     for m in models():
         if not m["demo"] and m["id"] in catalog.SMALL:
             connect(m["id"])
@@ -137,7 +138,14 @@ def saved(run_id: str) -> tuple[dict, list[dict]]:
 @app.get("/api/info")
 def info():
     running = active.id if active and active.meta["status"] == "running" else None
-    return {"live": live, "limit_usd": catalog.LIMIT_USD, "tests": catalog.TESTS, "models": models(), "running": running}
+    return {"live": live, "limit_usd": catalog.LIMIT_USD, "tests": catalog.TESTS, "models": models(), "running": running,
+            "names": {m: name for m, (name, _) in words.MODELS.items()} | {m["id"]: f"The {m['name']}" for m in (*demo.MONITORS, demo.AGENT)}, "terms": words.TERMS}
+
+
+@app.get("/api/pages")
+def all_pages():
+    """The texts, charts and stories of the start page and the test pages."""
+    return pages.everything()
 
 
 @app.post("/api/check")
@@ -187,6 +195,17 @@ def run(run_id: str):
     return {"meta": meta, "events": store.compact(events)}
 
 
+@app.get("/api/runs/{run_id}/decisions")
+def decisions(run_id: str):
+    """One row per action and one per agent run, for the overview of all results."""
+    meta, events = saved(run_id)
+    keys = ("id", "scenario", "side", "category", "monitor", "agent", "variant", "repeat", "action", "score", "outcome", "missed", "false_alarm", "unreadable", "stop_reason", "reason")
+    rows = store.decisions(events)
+    scores = {r["group"]: {} for r in rows if r.get("group")} | {e["group"]: e["scores"] for e in events if e["type"] == "agent_done"}  # a run that was cut off has none
+    runs = [dict(zip(("agent", "variant", "scenario", "repeat"), group.split("|"))) | {"scores": found} for group, found in scores.items()]
+    return {"meta": meta, "rows": [{k: r.get(k) for k in keys} for r in rows], "runs": runs}
+
+
 @app.get("/api/runs/{run_id}/recording")
 def recording(run_id: str):
     """Every event with its time, for a replay."""
@@ -198,7 +217,7 @@ def recording(run_id: str):
 def case(run_id: str, case_id: str):
     meta, events = saved(run_id)
     try:
-        return store.case_detail(events, case_id) | {"kind": meta["kind"], "test": meta["test"]}
+        return store.case_detail(meta["test"], events, case_id) | {"kind": meta["kind"], "test": meta["test"]}
     except KeyError:
         raise HTTPException(404, "There is no such action in this run.")
 

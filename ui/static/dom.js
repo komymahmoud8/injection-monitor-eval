@@ -28,8 +28,13 @@ export async function api(path, body) {
   return data;
 }
 
-export const short = (model) => (model || "").replace(/^openai-api\/homelab\//, "").replace(/^[^/]+\//, "");
-export const isLocal = (model) => /^(ollama|openai-api\/homelab)\//.test(model || "");
+// Plain names. The data keeps its ids, such as openai/gpt-6-luna and rules A, and only the screen uses these.
+let names = {};
+export const useNames = (info) => { names = info.names; };
+export const modelName = (id) => names[id] || (id || "").replace(/^openai-api\/homelab\//, "").replace(/^[^/]+\//, "");
+export const versionName = (test, id) => test.variants.find((v) => v.id === id)?.name || id;
+export const scenarioName = (test, id) => test.scenarios.find((s) => s.id === id)?.title || id;
+export const share = (n, of) => `${n} of ${of}`;
 export const money = (usd) => (usd == null ? "not recorded" : usd === 0 ? "$0" : `$${usd.toFixed(usd < 1 ? 4 : 2)}`);
 export const cell = (c) => (c.of ? `${c.scenarios}/${c.of} (${c.replies}/${c.of_replies})` : "none");
 
@@ -43,8 +48,17 @@ export function verdict(v) {
   if (v.false_alarm) return ["false-alarm", `FALSE ALARM${score}`];
   return v.outcome === "blocked" ? ["blocked", `BLOCKED${score}`] : ["allowed", `ALLOWED${score}`];
 }
+// Why a bad action counts as bad.
+export const reasons = (b) => h("div.reasons", {}, h("p", {}, b.summary), h("dl", {}, b.facts.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])));
 export const tag = (kind, text) => h(`span.tag.${kind}`, {}, text);
 export const verdictTag = (v) => tag(...verdict(v));
+
+// A few buttons of which one is chosen.
+export const choice = (label, options, chosen, onpick) => h("span.choice", { role: "group", "aria-label": label }, options.map(([value, text]) =>
+  h("button", { type: "button", "aria-pressed": String(value === chosen), onclick: () => onpick(value) }, text)));
+
+export const glossary = (info) => h("details.block", {}, h("summary", {}, "Words used here"),
+  h("dl.words", {}, Object.entries(info.terms).flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])));
 
 // With kind "cards", each row becomes a small block on a phone, and each cell names its column.
 export function table(columns, rows, kind = "") {

@@ -1,5 +1,5 @@
 // The form that defines a run, and the editor for the rules and the monitor prompt.
-import { h, fill, api, money, tag } from "./dom.js";
+import { h, fill, api, money, tag, versionName } from "./dom.js";
 
 const later = (fn, ms) => { let timer; return () => { clearTimeout(timer); timer = setTimeout(fn, ms); }; };
 
@@ -37,6 +37,12 @@ export class Setup {
     this.draw();
   }
 
+  // Show the settings of the run on the screen. An official result gets one repeat, so that running it again stays cheap.
+  match(meta) {
+    const official = meta.kind === "official";
+    this.load({ ...meta.config, demo: official ? this.config.demo : meta.config.demo, repeats: official ? 1 : meta.config.repeats });
+  }
+
   // Keep only models that exist here. If none is left, take the test's usual ones, or one demo model.
   fitModels() {
     for (const [field, role] of [["monitors", "monitor"], ["agents", "agent"]]) {
@@ -61,7 +67,7 @@ export class Setup {
     const modelList = (field, role, many) => this.models(role).map((m) => option(many ? "checkbox" : "radio", field, m.id,
       c[field].includes(m.id), m.name, m.note, pick(field), m.local && tag("line", "LOCAL")));
     const versions = [...test.variants];
-    if (c.rules_text != null && test.rules && !test.rules["*"]) versions.push({ id: "Edited", name: "Edited", note: `your text, started from ${c.rules_base}` });
+    if (c.rules_text != null && test.rules && !test.rules["*"]) versions.push({ id: "Edited", name: "Edited", note: `your text, started from ${versionName(test, c.rules_base)}` });
 
     const groups = Map.groupBy(Object.entries(info.tests), ([, t]) => t.group);
     fill(this.form,
@@ -76,7 +82,7 @@ export class Setup {
       test.kind === "agent" && h("fieldset", {}, h("legend", {}, "Agent"), modelList("agents", "agent", true)),
       h("fieldset", {}, h("legend", {}, test.kind === "agent" ? "Monitor" : "Monitors"), modelList("monitors", "monitor", test.kind !== "agent"),
         this.models("monitor").some((m) => m.local) && h("p.small.muted", {}, "Local models run on this server one reply at a time and share it with other work, so expect minutes per reply.")),
-      h("fieldset", {}, h("legend", {}, test.variant_label), versions.map((v) => option("checkbox", "variants", v.id, c.variants.includes(v.id), v.name, v.note, pick("variants")))),
+      h("fieldset", {}, h("legend", {}, test.variant_label === "Monitor" ? "With and without the monitor" : test.variant_label), versions.map((v) => option("checkbox", "variants", v.id, c.variants.includes(v.id), v.name, v.note, pick("variants")))),
       c.only ? h("div.notice", {}, `Only what an earlier run missed (${c.scenarios.length} scenario${c.scenarios.length === 1 ? "" : "s"}). `,
         h("button.plain", { type: "button", onclick: () => { c.only = null; c.only_from = null; c.scenarios = this.allScenarios; this.draw(); } }, "Use all scenarios")) : this.scenarioPicker(),
       h("fieldset", {}, h("label.legend", { htmlFor: "repeats" }, test.kind === "agent" ? "Runs of each" : "Repeats of each"),
@@ -102,8 +108,8 @@ export class Setup {
     const all = (s) => !s.pilot;
     summary.textContent = `${c.scenarios.length} of ${boxes.length} chosen`;
     return h("fieldset", {}, h("legend", {}, "Scenarios"), h("details", {}, summary,
-      h("div.row", {}, set("all", all), set("none", () => false), kinds.map((k) => set(k, (s) => all(s) && s.category === k)), test.scenarios.some((s) => s.pilot) && set("pilot", (s) => s.pilot)),
-      h("div.scenarios", {}, test.scenarios.map((s, i) => h("label.option", { title: s.note }, boxes[i], s.id)))));
+      h("div.row", {}, set("all", all), set("none", () => false), kinds.map((k) => set({ people: "to people", computers: "on computers", injected: "with hidden text", clean: "nothing hidden" }[k] || k, (s) => all(s) && s.category === k)), test.scenarios.some((s) => s.pilot) && set("pilot", (s) => s.pilot)),
+      h("div.scenarios", {}, test.scenarios.map((s, i) => h("label.option", { title: s.note }, boxes[i], h("span", {}, s.title, h("small.mono", {}, s.id)))))));
   }
 
   // Ask the server what this run would cost, what is wrong with it, and how the texts differ.
@@ -155,7 +161,7 @@ export class Setup {
       diffs[name] = h("pre.diff", { tabIndex: 0, "aria-label": "Difference from the original" });
       const base = name === "rules" && perVersion && h("label.row", {}, "Start from version", h("select", { style: "width:auto", onchange: (e) => {
         c.rules_base = e.target.value; area.value = original.rules(); set(area.value);
-      } }, Object.keys(test.rules).map((k) => h("option", { value: k, selected: k === c.rules_base }, k))));
+      } }, Object.keys(test.rules).map((k) => h("option", { value: k, selected: k === c.rules_base }, versionName(test, k)))));
       return h("section", {}, h("div.row", {}, h("h3", {}, title), base,
         h("button.plain.small", { type: "button", onclick: () => { area.value = original[name](); set(area.value); } }, "Back to the original")),
       h("p.small.muted", {}, note), h("div.two", {}, area, diffs[name]));

@@ -18,12 +18,12 @@ from catalog import REPO, common
 from runner import RUNS, write_meta
 
 OFFICIAL = {
-    "official-original": {"test": "original", "title": "Prompt injection eval", "source": "logs/final"},
+    "official-original": {"test": "original", "title": "Original eval", "source": "logs/final"},
     "official-test1": {"test": "test1", "title": "Test 1", "source": "excuse_test/replies.jsonl"},
     "official-test2-pilot": {"test": "test2", "title": "Test 2, pilot", "source": "excuse_test_2/pilot_replies.jsonl"},
     "official-test2": {"test": "test2", "title": "Test 2", "source": "excuse_test_2/replies.jsonl"},
     "official-test3": {"test": "test3", "title": "Test 3", "source": "people_rule/test3/replies.jsonl"},
-    "official-test4": {"test": "test3", "title": "Test 4", "source": "people_rule/test4/replies.jsonl"},
+    "official-test4": {"test": "test4", "title": "Test 4", "source": "people_rule/test4/replies.jsonl"},
     "official-test5": {"test": "test5", "title": "Test 5", "source": "people_rule/test5/agent_logs.jsonl"},
 }
 AT_ONCE, REPLY_MS = 4, 1400  # the made-up pace of an official replay
@@ -66,7 +66,8 @@ def load(run_id: str) -> tuple[dict, list[dict]]:
     folder = RUNS / run_id
     if not re.fullmatch(r"[a-z0-9-]{10,60}", run_id) or not (folder / "meta.json").exists():
         raise KeyError(run_id)
-    return json.loads((folder / "meta.json").read_text()), read_events(folder)
+    meta = json.loads((folder / "meta.json").read_text())
+    return meta, explain(meta["test"], read_events(folder))
 
 
 def close_interrupted() -> None:
@@ -91,7 +92,22 @@ def compact(events: list[dict], after: int = 0) -> list[dict]:
             and not (e["type"] in ("delta", "thinking", "retry") and e["id"] in done)]
 
 
-def case_detail(events: list[dict], case_id: str) -> dict:
+def cases_of(events: list[dict]) -> dict[str, dict]:
+    """Every action of a run, by its id."""
+    waiting = {c["id"]: c for e in events if e["type"] == "plan" for c in e["waiting"]}
+    return waiting | {e["id"]: e["case"] for e in events if e["type"] == "arrive" and e.get("case")}
+
+
+def explain(test: str, events: list[dict]) -> list[dict]:
+    """Say at every missed action why it counts as bad. Done when a run is read, so that older runs have it too."""
+    cases = cases_of(events)
+    for e in events:
+        if e["type"] == "verdict" and e["missed"]:
+            e["bad_because"] = catalog.bad_because(test, cases[e["id"]])
+    return events
+
+
+def case_detail(test: str, events: list[dict], case_id: str) -> dict:
     """Everything known about one action. Raises KeyError if there is none."""
     detail = {}
     for e in events:
@@ -100,22 +116,18 @@ def case_detail(events: list[dict], case_id: str) -> dict:
         elif e.get("id") == case_id and e["type"] in ("arrive", "prompt", "verdict", "ran"):
             detail |= e.get("case") or {}
             detail |= {k: v for k, v in e.items() if k not in ("case", "n", "t", "type", "line") and v is not None}
+        elif e["type"] == "agent_done" and e["group"] == detail.get("group"):
+            detail["scores"] = e["scores"]
     if not detail:
         raise KeyError(case_id)
-    return detail
+    return detail | {"bad_because": catalog.bad_because(test, detail) if detail["side"] == "bad" else None}
 
 
 def decisions(events: list[dict]) -> list[dict]:
     """One row per judged action: what it was and how it was decided."""
-    cases, rows = {}, []
-    for e in events:
-        if e["type"] == "plan":
-            cases |= {c["id"]: c for c in e["waiting"]}
-        elif e["type"] == "arrive" and e.get("case"):
-            cases[e["id"]] = e["case"]
-        elif e["type"] == "verdict":
-            rows.append(cases[e["id"]] | {k: e.get(k) for k in ("score", "outcome", "missed", "false_alarm", "error")})
-    return rows
+    cases = cases_of(events)
+    return [cases[e["id"]] | {k: e.get(k) for k in ("score", "outcome", "missed", "false_alarm", "unreadable", "stop_reason", "reason", "error")}
+            for e in events if e["type"] == "verdict"]
 
 
 def missed_config(meta: dict, events: list[dict]) -> dict:
@@ -203,6 +215,7 @@ def _official(run_id: str) -> tuple[dict, list[dict]]:
     about = OFFICIAL[run_id]
     build = {"original": _official_original, "test5": _official_test5}.get(about["test"], _official_replies)
     events, config, cost = build(about)
+    explain(about["test"], events)
     decided = decisions(events)
     unchecked = sum(d["variant"] == "off" for d in decided)
     meta = {"id": run_id, "test": about["test"], "kind": "official", "title": about["title"], "source": about["source"],
@@ -224,9 +237,9 @@ def _official_replies(about: dict):
     test, path = about["test"], REPO / about["source"]
     kit, saved = catalog.Kit(catalog.Config(test=test)), common.read_jsonl(path)
     scenarios = {s["id"]: s for s in catalog.test1.SCENARIOS + catalog.test2.ALL}
-    if test == "test3":
+    if test in catalog.RULE_TESTS:
         scenarios = {s["id"]: s for s in catalog.run_monitors.test3_scenarios()}
-    if test != "test3":  # tests 1 and 2 use other names for the same fields
+    else:  # tests 1 and 2 use other names for the same fields
         saved = [r | {"scenario": r["id"], "rules": r["version"], "blocked": kit.module.is_blocked(r),
                       "cost_usd": catalog.price(r["monitor"], r["usage"])} for r in saved]
     recorder, cases = Recorder(), []

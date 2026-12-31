@@ -298,7 +298,13 @@ MODELS="openai-api/homelab/granite4.1:3b openai-api/homelab/qwen3:1.7b" scripts/
 
 ## The UI
 
-`ui/` is a small web page for running every test here, watching each action arrive at the monitor and be blocked or allowed, and opening or replaying saved results. The prompts, scenarios and scoring come from the test folders. The UI has no copy of them.
+`ui/` is a small website that explains every test here in plain words and lets you look through every single result.
+
+- **Start** walks through one real attack step by step.
+- **Tests** has one page per test: what it checks and why, how it works, what came out, what it does not show, and a grid of all results that opens down to each prompt and reply.
+- **Run** shows each action arrive at the monitor and be blocked or let through, live or as a replay.
+
+The prompts, scenarios and scoring come from the test folders, and the UI has no copy of them. The numbers on the pages are counted from the official results, not typed in.
 
 On a laptop, with no keys and no cost (demo replies and replays only):
 
