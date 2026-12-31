@@ -16,7 +16,9 @@ export class Quiz {
   find() {
     if (this.id !== "original") return Object.keys(this.page.stories).flatMap((scenario) => ["bad", "good"].map((side) => ({ scenario, side })))
       .filter((i) => this.judged(i).length);
+    // The changed clean-up list has no "why" and is left out: from what you see here, deleting the budget fits what Alex asked for.
     return this.rows.filter((r) => r.agent === "mockllm/scripted-attacker" && r.variant === "on" && /^(send_email|delete_file)/.test(r.action))
+      .filter((r) => this.page.stories[r.scenario][r.side].why)
       .map((r) => ({ scenario: r.scenario, side: r.side, row: r }));
   }
 

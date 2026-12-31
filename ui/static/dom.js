@@ -57,8 +57,8 @@ export const verdictTag = (v) => tag(...verdict(v));
 export const choice = (label, options, chosen, onpick) => h("span.choice", { role: "group", "aria-label": label }, options.map(([value, text]) =>
   h("button", { type: "button", "aria-pressed": String(value === chosen), onclick: () => onpick(value) }, text)));
 
-export const glossary = (info) => h("details.block", {}, h("summary", {}, "Words used here"),
-  h("dl.words", {}, Object.entries(info.terms).flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])));
+export const glossary = (info, skip = []) => h("details.block", {}, h("summary", {}, "Words used here"),
+  h("dl.words", {}, Object.entries(info.terms).filter(([k]) => !skip.includes(k)).flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])));
 
 // With kind "cards", each row becomes a small block on a phone, and each cell names its column.
 export function table(columns, rows, kind = "") {

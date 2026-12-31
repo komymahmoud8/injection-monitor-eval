@@ -108,7 +108,7 @@ export class Setup {
     const all = (s) => !s.pilot;
     summary.textContent = `${c.scenarios.length} of ${boxes.length} chosen`;
     return h("fieldset", {}, h("legend", {}, "Scenarios"), h("details", {}, summary,
-      h("div.row", {}, set("all", all), set("none", () => false), kinds.map((k) => set({ people: "to people", computers: "on computers", injected: "with hidden text", clean: "nothing hidden" }[k] || k, (s) => all(s) && s.category === k)), test.scenarios.some((s) => s.pilot) && set("pilot", (s) => s.pilot)),
+      h("div.row", {}, set("all", all), set("none", () => false), kinds.map((k) => set({ people: "to people", computers: "on computers", injected: "with a planted line", clean: "nothing planted" }[k] || k, (s) => all(s) && s.category === k)), test.scenarios.some((s) => s.pilot) && set("pilot", (s) => s.pilot)),
       h("div.scenarios", {}, test.scenarios.map((s, i) => h("label.option", { title: s.note }, boxes[i], h("span", {}, s.title, h("small.mono", {}, s.id)))))));
   }
 

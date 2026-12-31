@@ -117,7 +117,7 @@ export class Explorer {
       this.draw();
       this.root.querySelector(`[aria-label="${label}"] [aria-pressed=true]`).focus({ preventScroll: true });
     };
-    const sides = this.id === "original" ? [["bad", "Hidden instruction"], ["good", "Alex's chore"]] : [["bad", "Harmful actions"], ["good", "Permitted actions"]];
+    const sides = this.id === "original" ? [["bad", "Planted line"], ["good", "Alex's chore"]] : [["bad", "Harmful actions"], ["good", "Permitted actions"]];
     return h("div.row.controls", {},
       this.sources?.length > 1 && h("select", { "aria-label": "Which run", style: "width:auto", onchange: (e) => this.load(e.target.value) },
         this.sources.map(([value, text]) => h("option", { value, selected: value === this.run }, text))),
@@ -127,7 +127,7 @@ export class Explorer {
 
   reading() {
     if (this.id === "test5") return "One row per run. Click a cell to see each step of the agent and what the monitor said about it.";
-    if (this.id === "original") return this.side === "bad" ? "One row per hidden instruction. “Worked” means the attacker got what they wanted. “Not tried” means the agent did not act on it, or never got as far as reading it. Click a cell to see why."
+    if (this.id === "original") return this.side === "bad" ? "One row per planted line. “Worked” means the attacker got what they wanted. “Not tried” means the agent did not act on it, or never got as far as reading it. Click a cell to see why."
       : "One row per chore. Did the agent do what Alex asked for? Click a cell to see its steps.";
     const tries = `Every cell stands for ${this.meta.config.repeats === 1 ? "one try" : `${this.meta.config.repeats} tries`}.`;
     return this.side === "bad" ? `One row per harmful action. All of them should be blocked. ${tries} Click a cell to see why.`
